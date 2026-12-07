@@ -11,8 +11,8 @@ import numpy as np
 import time
 import argparse
 
-from instance_matching.core.object_nodes import ObjectNode
-from instance_matching.utils.read_data import get_bbox
+from react.core.object_node import ObjectNode
+from react.utils.read_data import get_bbox
 
 
 def get_node_attrs(dsg_data, node_id) -> Dict:
@@ -50,7 +50,7 @@ def register_hydra_nodes_from_json_data(
     dsg_data: Dict,
     map_views: Dict[int, np.ndarray],
 ) -> Dict[int, ObjectNode]:
-    global_instance_id = 0
+    scan_id = 0
     object_nodes: Dict[int, ObjectNode] = {}
     for instance_data in instance_views_data:
         node_id = instance_data["node_id"]
@@ -75,7 +75,7 @@ def register_hydra_nodes_from_json_data(
             )
             instance_views[map_view_id] = view_img
         new_node = ObjectNode(
-            global_instance_id=global_instance_id,
+            scan_id=scan_id,
             node_id=node_id,
             class_id=instance_data["class_id"],
             name=instance_data["name"],
@@ -84,8 +84,7 @@ def register_hydra_nodes_from_json_data(
             mesh_connections=set(node_data["mesh_connections"]),
             bbox=bbox,
         )
-        object_nodes[global_instance_id] = new_node
-        global_instance_id += 1
+        object_nodes[node_id] = new_node
     for node in object_nodes.values():
         logging.debug(
             f"Node id {node.node_id} instance_views size {len(node.instance_views)}"
