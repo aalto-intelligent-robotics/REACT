@@ -15,18 +15,19 @@ OUTPUT_MASK_DIR = "hydra_inst/mask"
 
 def process_img(img_file: str, gt_dict: dict):
     img = cv2.imread(img_file)
-    inst_ids = np.unique(img)
+    # A rendered blue value can match an instance ID processed later.
+    instance_ids = img[:, :, 0].copy()
     mask = {}
-    # np.zeros([len(inst_ids), img.shape[0], img.shape[1]], dtype=np.uint8)
-    for i, inst_id in enumerate(inst_ids):
+    for i, inst_id in enumerate(np.unique(instance_ids)):
         cls_id = gt_dict[inst_id]
+        pixels = instance_ids == inst_id
         if cls_id in BACKGROUND_CLS_ID:
             seg_color = [0.0, 0.0, 0.0]
         else:
             seg_color = copy.deepcopy(CLS_2_COLOR[cls_id])
             seg_color.reverse()
-            mask[i] = {"class_id": cls_id - 2, "mask": img[:, :, 0] == inst_id}
-        img[img[:, :, 0] == inst_id] = seg_color
+            mask[i] = {"class_id": cls_id - 2, "mask": pixels}
+        img[pixels] = seg_color
     cv2.imwrite(
         os.path.join(
             os.path.dirname(img_file), OUTPUT_SEG_DIR, os.path.basename(img_file)
