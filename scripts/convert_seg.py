@@ -13,18 +13,14 @@ OUTPUT_DIR = "hydra_seg_gt"
 
 def process_img(img_file: str, gt_dict: dict):
     img = cv2.imread(img_file)
-    # img_sz = img.shape
-    # for obj_id, cls_id in gt_dict.items():
-    #     seg_color = copy.deepcopy(CLS_2_COLOR[GTCLS_2_CLS[cls_id]])
-    #     seg_color.reverse()
-    #     img[img[:, :, 0] == obj_id] = seg_color
-    # print(np.unique(img))
-    for obj_id in np.unique(img):
+    # A rendered blue value can match an instance ID processed later.
+    instance_ids = img[:, :, 0].copy()
+    for obj_id in np.unique(instance_ids):
         cls_id = gt_dict[obj_id]
         cls_id_reduced = GTCLS_2_CLS[cls_id]
         seg_color = copy.deepcopy(CLS_2_COLOR[cls_id_reduced])
         seg_color.reverse()
-        img[img[:,:,0] == obj_id] = seg_color
+        img[instance_ids == obj_id] = seg_color
     cv2.imwrite(
         os.path.join(os.path.dirname(img_file), OUTPUT_DIR, os.path.basename(img_file)),
         img,
